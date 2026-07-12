@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="uk" class="dark">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Калькулятор 3D-друку</title>
-  <meta name="description" content="Офлайн PWA-калькулятор вартості 3D-друку: матеріали, електроенергія, амортизація та націнка." />
+  <title>3D Printing Calculator</title>
+  <meta name="description" content="Offline PWA cost calculator for 3D printing: materials, electricity, depreciation, and markup." />
 
   <meta name="theme-color" content="#0f172a" />
   <link rel="manifest" href="manifest.json" />
@@ -21,42 +21,42 @@
         🧊
       </div>
       <div>
-        <h1 class="text-xl font-semibold text-slate-50 sm:text-2xl">Калькулятор 3D-друку</h1>
-        <p class="text-sm text-slate-400">Розрахунок собівартості та ціни друку · працює офлайн</p>
+        <h1 class="text-xl font-semibold text-slate-50 sm:text-2xl">3D Printing Calculator</h1>
+        <p class="text-sm text-slate-400">Cost and price calculator for printing · works offline</p>
       </div>
     </header>
 
     <main class="space-y-6">
 
-      <!-- ===== 1. Глобальні налаштування ===== -->
+      <!-- ===== 1. Global settings ===== -->
       <details class="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 shadow-lg shadow-black/20 sm:p-6" aria-labelledby="settings-title">
         <summary class="items-center justify-between gap-2">
-          <span id="settings-title" class="text-base font-semibold text-slate-100 sm:text-lg">⚙️ Глобальні налаштування</span>
-          <span id="settings-saved-badge" class="text-xs text-emerald-400 opacity-0 transition-opacity duration-300">Збережено</span>
+          <span id="settings-title" class="text-base font-semibold text-slate-100 sm:text-lg">⚙️ Global settings</span>
+          <span id="settings-saved-badge" class="text-xs text-emerald-400 opacity-0 transition-opacity duration-300">Saved</span>
         </summary>
 
         <form id="settings-form" class="grid grid-cols-1 gap-4 sm:grid-cols-2 mt-4">
           <label class="block">
-            <span class="mb-1 block text-sm text-slate-400">Тариф на електроенергію, грн/кВт·год</span>
+            <span class="mb-1 block text-sm text-slate-400">Electricity rate, UAH/kWh</span>
             <input id="electricity-rate" name="electricityRate" type="number" min="0" step="0.01" inputmode="decimal"
               class="w-full rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-slate-100 outline-none ring-emerald-500/50 focus:border-emerald-500 focus:ring-2" />
           </label>
 
           <label class="block">
-            <span class="mb-1 block text-sm text-slate-400">Споживання принтера, Вт</span>
+            <span class="mb-1 block text-sm text-slate-400">Printer power consumption, W</span>
             <input id="printer-power" name="printerPower" type="number" min="0" step="1" inputmode="decimal"
               class="w-full rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-slate-100 outline-none ring-emerald-500/50 focus:border-emerald-500 focus:ring-2" />
           </label>
 
           <div class="block sm:col-span-2">
-            <span class="mb-1 block text-sm text-slate-400">Амортизація</span>
+            <span class="mb-1 block text-sm text-slate-400">Depreciation</span>
             <div class="flex flex-wrap items-center gap-3">
-              <div class="inline-flex rounded-lg border border-slate-700 bg-slate-800/80 p-1" role="group" aria-label="Тип амортизації">
+              <div class="inline-flex rounded-lg border border-slate-700 bg-slate-800/80 p-1" role="group" aria-label="Depreciation type">
                 <button type="button" data-depreciation-mode="fixed" class="depreciation-toggle rounded-md px-3 py-1.5 text-sm font-medium transition-colors">
-                  грн/год
+                  UAH/h
                 </button>
                 <button type="button" data-depreciation-mode="percent" class="depreciation-toggle rounded-md px-3 py-1.5 text-sm font-medium transition-colors">
-                  % від собівартості
+                  % of cost
                 </button>
               </div>
               <input id="depreciation-value" name="depreciationValue" type="number" min="0" step="0.01" inputmode="decimal"
@@ -66,53 +66,53 @@
         </form>
       </details>
 
-      <!-- ===== 2. Матеріали ===== -->
+      <!-- ===== 2. Materials ===== -->
       <details class="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 shadow-lg shadow-black/20 sm:p-6" aria-labelledby="materials-title">
-        <summary id="materials-title" class="text-base font-semibold text-slate-100 sm:text-lg">🧵 Матеріали (пресети пластику)</summary>
+        <summary id="materials-title" class="text-base font-semibold text-slate-100 sm:text-lg">🧵 Materials (plastic presets)</summary>
 
         <form id="material-form" class="mb-5 mt-4 grid grid-cols-1 gap-3 sm:grid-cols-[2fr_1fr_1fr_auto]">
-          <input id="material-name" name="name" type="text" placeholder="Назва, напр. PETG Чорний" required
+          <input id="material-name" name="name" type="text" placeholder="Name, e.g. PETG Black" required
             class="w-full rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-sm text-slate-100 outline-none ring-emerald-500/50 focus:border-emerald-500 focus:ring-2" />
-          <input id="material-price" name="spoolPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ціна котушки, грн" required
+          <input id="material-price" name="spoolPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Spool price, UAH" required
             class="w-full rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-sm text-slate-100 outline-none ring-emerald-500/50 focus:border-emerald-500 focus:ring-2" />
-          <input id="material-weight" name="spoolWeight" type="number" min="0" step="1" inputmode="decimal" placeholder="Вага котушки, г" required
+          <input id="material-weight" name="spoolWeight" type="number" min="0" step="1" inputmode="decimal" placeholder="Spool weight, g" required
             class="w-full rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-sm text-slate-100 outline-none ring-emerald-500/50 focus:border-emerald-500 focus:ring-2" />
           <button type="submit"
             class="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-emerald-950 transition-colors hover:bg-emerald-400 active:bg-emerald-600">
-            Додати
+            Add
           </button>
         </form>
 
         <div id="materials-empty" class="hidden rounded-lg border border-dashed border-slate-700 p-6 text-center text-sm text-slate-500">
-          Ще немає збережених пластиків. Додайте перший вище.
+          No saved materials yet. Add your first one above.
         </div>
 
         <div id="materials-list" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
       </details>
 
-      <!-- ===== 3. Калькулятор ===== -->
+      <!-- ===== 3. Calculator ===== -->
       <section class="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 shadow-lg shadow-black/20 sm:p-6" aria-labelledby="calculator-title">
-        <h2 id="calculator-title" class="mb-4 text-base font-semibold text-slate-100 sm:text-lg">🧮 Калькулятор вартості друку</h2>
+        <h2 id="calculator-title" class="mb-4 text-base font-semibold text-slate-100 sm:text-lg">🧮 Printing cost calculator</h2>
 
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <!-- Ліва колонка: вводи -->
+          <!-- Left column: inputs -->
           <form id="calculator-form" class="space-y-4">
             <label class="block">
-              <span class="mb-1 block text-sm text-slate-400">Пластик</span>
+              <span class="mb-1 block text-sm text-slate-400">Material</span>
               <select id="material-select"
                 class="w-full rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-slate-100 outline-none ring-emerald-500/50 focus:border-emerald-500 focus:ring-2">
-                <option value="custom">Кастомний (ввести вручну)</option>
+                <option value="custom">Custom (enter manually)</option>
               </select>
             </label>
 
             <div id="custom-material-fields" class="grid grid-cols-2 gap-3">
               <label class="block">
-                <span class="mb-1 block text-sm text-slate-400">Ціна котушки, грн</span>
+                <span class="mb-1 block text-sm text-slate-400">Spool price, UAH</span>
                 <input id="custom-spool-price" type="number" min="0" step="0.01" inputmode="decimal"
                   class="w-full rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-slate-100 outline-none ring-emerald-500/50 focus:border-emerald-500 focus:ring-2" />
               </label>
               <label class="block">
-                <span class="mb-1 block text-sm text-slate-400">Вага котушки, г</span>
+                <span class="mb-1 block text-sm text-slate-400">Spool weight, g</span>
                 <input id="custom-spool-weight" type="number" min="0" step="1" inputmode="decimal"
                   class="w-full rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-slate-100 outline-none ring-emerald-500/50 focus:border-emerald-500 focus:ring-2" />
               </label>
@@ -120,25 +120,25 @@
 
             <div class="grid grid-cols-2 gap-3">
               <label class="block">
-                <span class="mb-1 block text-sm text-slate-400">Вага деталі, г</span>
+                <span class="mb-1 block text-sm text-slate-400">Part weight, g</span>
                 <input id="part-weight" type="number" min="0" step="0.1" inputmode="decimal"
                   class="w-full rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-slate-100 outline-none ring-emerald-500/50 focus:border-emerald-500 focus:ring-2" />
               </label>
               <label class="block">
-                <span class="mb-1 block text-sm text-slate-400">Час друку, год</span>
+                <span class="mb-1 block text-sm text-slate-400">Print time, h</span>
                 <input id="print-time" type="number" min="0" step="0.1" inputmode="decimal"
                   class="w-full rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-slate-100 outline-none ring-emerald-500/50 focus:border-emerald-500 focus:ring-2" />
               </label>
             </div>
 
             <div class="block">
-              <span class="mb-1 block text-sm text-slate-400">Націнка</span>
+              <span class="mb-1 block text-sm text-slate-400">Markup</span>
               <div class="flex items-center gap-3">
                 <input id="markup-value" type="number" min="0" step="0.01" inputmode="decimal"
                   class="w-full rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-slate-100 outline-none ring-emerald-500/50 focus:border-emerald-500 focus:ring-2" />
-                <div class="inline-flex shrink-0 rounded-lg border border-slate-700 bg-slate-800/80 p-1" role="group" aria-label="Тип націнки">
+                <div class="inline-flex shrink-0 rounded-lg border border-slate-700 bg-slate-800/80 p-1" role="group" aria-label="Markup type">
                   <button type="button" data-markup-mode="fixed" class="markup-toggle rounded-md px-3 py-1.5 text-sm font-medium transition-colors">
-                    грн
+                    UAH
                   </button>
                   <button type="button" data-markup-mode="percent" class="markup-toggle rounded-md px-3 py-1.5 text-sm font-medium transition-colors">
                     %
@@ -150,32 +150,32 @@
 
           <!-- Права колонка: результат -->
           <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 sm:p-5">
-            <h3 class="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Результат</h3>
+            <h3 class="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Result</h3>
             <dl class="space-y-2.5 text-sm">
               <div class="flex items-center justify-between">
-                <dt class="text-slate-400">Пластик</dt>
+                <dt class="text-slate-400">Material</dt>
                 <dd id="result-material-cost" class="font-medium text-slate-200">0.00 грн</dd>
               </div>
               <div class="flex items-center justify-between">
-                <dt class="text-slate-400">Електроенергія</dt>
+                <dt class="text-slate-400">Electricity</dt>
                 <dd id="result-electricity-cost" class="font-medium text-slate-200">0.00 грн</dd>
               </div>
               <div class="flex items-center justify-between">
-                <dt class="text-slate-400">Амортизація</dt>
+                <dt class="text-slate-400">Depreciation</dt>
                 <dd id="result-depreciation-cost" class="font-medium text-slate-200">0.00 грн</dd>
               </div>
               <div class="my-2 border-t border-slate-800"></div>
               <div class="flex items-center justify-between">
-                <dt class="text-slate-300">Собівартість</dt>
+                <dt class="text-slate-300">Cost price</dt>
                 <dd id="result-cost-price" class="font-semibold text-slate-100">0.00 грн</dd>
               </div>
               <div class="flex items-center justify-between">
-                <dt class="text-slate-400">Націнка</dt>
+                <dt class="text-slate-400">Markup</dt>
                 <dd id="result-markup-cost" class="font-medium text-slate-200">0.00 грн</dd>
               </div>
               <div class="my-2 border-t border-slate-800"></div>
               <div class="flex items-center justify-between rounded-lg bg-emerald-500/10 px-3 py-3">
-                <dt class="text-base font-semibold text-emerald-300">Фінальна ціна</dt>
+                <dt class="text-base font-semibold text-emerald-300">Final price</dt>
                 <dd id="result-final-price" class="text-lg font-bold text-emerald-300">0.00 грн</dd>
               </div>
             </dl>
@@ -183,23 +183,23 @@
         </div>
       </section>
 
-      <!-- ===== 4. Історія друків ===== -->
+      <!-- ===== 4. Print history ===== -->
       <section class="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 shadow-lg shadow-black/20 sm:p-6" aria-labelledby="history-title">
-        <h2 id="history-title" class="mb-4 text-base font-semibold text-slate-100 sm:text-lg">📜 Історія друків</h2>
+        <h2 id="history-title" class="mb-4 text-base font-semibold text-slate-100 sm:text-lg">📜 Print history</h2>
 
         <form id="history-form" class="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-[auto_2fr_auto]">
           <input id="history-date" name="date" type="date" required
             class="w-full rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-sm text-slate-100 outline-none ring-emerald-500/50 focus:border-emerald-500 focus:ring-2 sm:w-44" />
-          <input id="history-name" name="name" type="text" placeholder="Назва друку, напр. Тримач для навушників" required
+          <input id="history-name" name="name" type="text" placeholder="Print name, e.g. Headphone holder" required
             class="w-full rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-sm text-slate-100 outline-none ring-emerald-500/50 focus:border-emerald-500 focus:ring-2" />
           <button type="submit"
             class="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-emerald-950 transition-colors hover:bg-emerald-400 active:bg-emerald-600">
-            Зберегти
+            Save
           </button>
         </form>
 
         <div id="history-empty" class="hidden rounded-lg border border-dashed border-slate-700 p-6 text-center text-sm text-slate-500">
-          Історія порожня. Розрахуйте друк вище, заповніть дату й назву та натисніть «Зберегти».
+          History is empty. Calculate a print above, fill in date and name, then click "Save".
         </div>
 
         <div id="history-list" class="space-y-3"></div>
@@ -208,7 +208,7 @@
     </main>
 
     <footer class="mt-10 text-center text-xs text-slate-600">
-      Дані зберігаються локально на цьому пристрої. Працює без інтернету.
+      Data is stored locally on this device. Works without internet.
     </footer>
   </div>
 
