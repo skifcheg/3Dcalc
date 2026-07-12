@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="uk" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Калькулятор 3D-друку</title>
+  <meta name="description" content="Офлайн PWA-калькулятор вартості 3D-друку: матеріали, електроенергія, амортизація та націнка." />
+
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased">
+  <div class="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
+
+    <header class="mb-8 flex items-center gap-3">
+      <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-2xl">
+        🧊
+      </div>
+      <div>
+        <h1 class="text-xl font-semibold text-slate-50 sm:text-2xl">Калькулятор 3D-друку</h1>
+        <p class="text-sm text-slate-400">Розрахунок собівартості та ціни друку · працює офлайн</p>
+      </div>
+    </header>
+
+    <main class="space-y-6">
+
+      <!-- ===== 1. Глобальні налаштування ===== -->
+      <details class="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 shadow-lg shadow-black/20 sm:p-6" aria-labelledby="settings-title">
+        <summary class="items-center justify-between gap-2">
+          <span id="settings-title" class="text-base font-semibold text-slate-100 sm:text-lg">⚙️ Глобальні налаштування</span>
+          <span id="settings-saved-badge" class="text-xs text-emerald-400 opacity-0 transition-opacity duration-300">Збережено</span>
+        </summary>
+
+        <form id="settings-form" class="grid grid-cols-1 gap-4 sm:grid-cols-2 mt-4">
+          <label class="block">
+            <span class="mb-1 block text-sm text-slate-400">Тариф на електроенергію, грн/кВт·год</span>
+            <input id="electricity-rate" name="electricityRate" type="number" min="0" step="0.01" inputmode="decimal"
+              class="w-full rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-slate-100 outline-none ring-emerald-500/50 focus:border-emerald-500 focus:ring-2" />
+          </label>
+
+          <label class="block">
+            <span class="mb-1 block text-sm text-slate-400">Споживання принтера, Вт</span>
+            <input id="printer-power" name="printerPower" type="number" min="0" step="1" inputmode="decimal"
+              class="w-full rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-slate-100 outline-none ring-emerald-500/50 focus:border-emerald-500 focus:ring-2" />
+          </label>
+
+          <div class="block sm:col-span-2">
+            <span class="mb-1 block text-sm text-slate-400">Амортизація</span>
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="inline-flex rounded-lg border border-slate-700 bg-slate-800/80 p-1" role="group" aria-label="Тип амортизації">
+                <button type="button" data-depreciation-mode="fixed" class="depreciation-toggle rounded-md px-3 py-1.5 text-sm font-medium transition-colors">
+                  грн/год
+                </button>
+                <button type="button" data-depreciation-mode="percent" class="depreciation-toggle rounded-md px-3 py-1.5 text-sm font-medium transition-colors">
+                  % від собівартості
+                </button>
+              </div>
+              <input id="depreciation-value" name="depreciationValue" type="number" min="0" step="0.01" inputmode="decimal"
+                class="w-32 flex-1 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-slate-100 outline-none ring-emerald-500/50 focus:border-emerald-500 focus:ring-2 sm:flex-none" />
+            </div>
+          </div>
+        </form>
+      </details>
+
+      <!-- ===== 2. Матеріали ===== -->
+      <details class="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 shadow-lg shadow-black/20 sm:p-6" aria-labelledby="materials-title">
+        <summary id="materials-title" class="text-base font-semibold text-slate-100 sm:text-lg">🧵 Матеріали (пресети пластику)</summary>
+
+        <form id="material-form" class="mb-5 mt-4 grid grid-cols-1 gap-3 sm:grid-cols-[2fr_1fr_1fr_auto]">
+          <input id="material-name" name="name" type="text" placeholder="Назва, напр. PETG Чорний" required
+            class="w-full rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-sm text-slate-100 outline-none ring-emerald-500/50 focus:border-emerald-500 focus:ring-2" />
+          <input id="material-price" name="spoolPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ціна котушки, грн" required
+            class="w-full rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-sm text-slate-100 outline-none ring-emerald-500/50 focus:border-emerald-500 focus:ring-2" />
+          <input id="material-weight" name="spoolWeight" type="number" min="0" step="1" inputmode="decimal" placeholder="Вага котушки, г" required
+            class="w-full rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-sm text-slate-100 outline-none ring-emerald-500/50 focus:border-emerald-500 focus:ring-2" />
+          <button type="submit"
+            class="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-emerald-950 transition-colors hover:bg-emerald-400 active:bg-emerald-600">
+            Додати
+          </button>
+        </form>
+
+        <div id="materials-empty" class="hidden rounded-lg border border-dashed border-slate-700 p-6 text-center text-sm text-slate-500">
+          Ще немає збережених пластиків. Додайте перший вище.
+        </div>
+
+        <div id="materials-list" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </details>
+
+      <!-- ===== 3. Калькулятор ===== -->
+      <section class="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 shadow-lg shadow-black/20 sm:p-6" aria-labelledby="calculator-title">
+        <h2 id="calculator-title" class="mb-4 text-base font-semibold text-slate-100 sm:text-lg">🧮 Калькулятор вартості друку</h2>
+
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <!-- Ліва колонка: вводи -->
+          <form id="calculator-form" class="space-y-4">
+            <label class="block">
+              <span class="mb-1 block text-sm text-slate-400">Пластик</span>
+              <select id="material-select"
+                class="w-full rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-slate-100 outline-none ring-emerald-500/50 focus:border-emerald-500 focus:ring-2">
+                <option value="custom">Кастомний (ввести вручну)</option>
+              </select>
+            </label>
+
+            <div id="custom-material-fields" class="grid grid-cols-2 gap-3">
+              <label class="block">
+                <span class="mb-1 block text-sm text-slate-400">Ціна котушки, грн</span>
+                <input id="custom-spool-price" type="number" min="0" step="0.01" inputmode="decimal"
+                  class="w-full rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-slate-100 outline-none ring-emerald-500/50 focus:border-emerald-500 focus:ring-2" />
+              </label>
+              <label class="block">
+                <span class="mb-1 block text-sm text-slate-400">Вага котушки, г</span>
+                <input id="custom-spool-weight" type="number" min="0" step="1" inputmode="decimal"
+                  class="w-full rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-slate-100 outline-none ring-emerald-500/50 focus:border-emerald-500 focus:ring-2" />
+              </label>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <label class="block">
+                <span class="mb-1 block text-sm text-slate-400">Вага деталі, г</span>
+                <input id="part-weight" type="number" min="0" step="0.1" inputmode="decimal"
+                  class="w-full rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-slate-100 outline-none ring-emerald-500/50 focus:border-emerald-500 focus:ring-2" />
+              </label>
+              <label class="block">
+                <span class="mb-1 block text-sm text-slate-400">Час друку, год</span>
+                <input id="print-time" type="number" min="0" step="0.1" inputmode="decimal"
+                  class="w-full rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-slate-100 outline-none ring-emerald-500/50 focus:border-emerald-500 focus:ring-2" />
+              </label>
+            </div>
+
+            <div class="block">
+              <span class="mb-1 block text-sm text-slate-400">Націнка</span>
+              <div class="flex items-center gap-3">
+                <input id="markup-value" type="number" min="0" step="0.01" inputmode="decimal"
+                  class="w-full rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-slate-100 outline-none ring-emerald-500/50 focus:border-emerald-500 focus:ring-2" />
+                <div class="inline-flex shrink-0 rounded-lg border border-slate-700 bg-slate-800/80 p-1" role="group" aria-label="Тип націнки">
+                  <button type="button" data-markup-mode="fixed" class="markup-toggle rounded-md px-3 py-1.5 text-sm font-medium transition-colors">
+                    грн
+                  </button>
+                  <button type="button" data-markup-mode="percent" class="markup-toggle rounded-md px-3 py-1.5 text-sm font-medium transition-colors">
+                    %
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+
+          <!-- Права колонка: результат -->
+          <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 sm:p-5">
+            <h3 class="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Результат</h3>
+            <dl class="space-y-2.5 text-sm">
+              <div class="flex items-center justify-between">
+                <dt class="text-slate-400">Пластик</dt>
+                <dd id="result-material-cost" class="font-medium text-slate-200">0.00 грн</dd>
+              </div>
+              <div class="flex items-center justify-between">
+                <dt class="text-slate-400">Електроенергія</dt>
+                <dd id="result-electricity-cost" class="font-medium text-slate-200">0.00 грн</dd>
+              </div>
+              <div class="flex items-center justify-between">
+                <dt class="text-slate-400">Амортизація</dt>
+                <dd id="result-depreciation-cost" class="font-medium text-slate-200">0.00 грн</dd>
+              </div>
+              <div class="my-2 border-t border-slate-800"></div>
+              <div class="flex items-center justify-between">
+                <dt class="text-slate-300">Собівартість</dt>
+                <dd id="result-cost-price" class="font-semibold text-slate-100">0.00 грн</dd>
+              </div>
+              <div class="flex items-center justify-between">
+                <dt class="text-slate-400">Націнка</dt>
+                <dd id="result-markup-cost" class="font-medium text-slate-200">0.00 грн</dd>
+              </div>
+              <div class="my-2 border-t border-slate-800"></div>
+              <div class="flex items-center justify-between rounded-lg bg-emerald-500/10 px-3 py-3">
+                <dt class="text-base font-semibold text-emerald-300">Фінальна ціна</dt>
+                <dd id="result-final-price" class="text-lg font-bold text-emerald-300">0.00 грн</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 4. Історія друків ===== -->
+      <section class="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 shadow-lg shadow-black/20 sm:p-6" aria-labelledby="history-title">
+        <h2 id="history-title" class="mb-4 text-base font-semibold text-slate-100 sm:text-lg">📜 Історія друків</h2>
+
+        <form id="history-form" class="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-[auto_2fr_auto]">
+          <input id="history-date" name="date" type="date" required
+            class="w-full rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-sm text-slate-100 outline-none ring-emerald-500/50 focus:border-emerald-500 focus:ring-2 sm:w-44" />
+          <input id="history-name" name="name" type="text" placeholder="Назва друку, напр. Тримач для навушників" required
+            class="w-full rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-sm text-slate-100 outline-none ring-emerald-500/50 focus:border-emerald-500 focus:ring-2" />
+          <button type="submit"
+            class="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-emerald-950 transition-colors hover:bg-emerald-400 active:bg-emerald-600">
+            Зберегти
+          </button>
+        </form>
+
+        <div id="history-empty" class="hidden rounded-lg border border-dashed border-slate-700 p-6 text-center text-sm text-slate-500">
+          Історія порожня. Розрахуйте друк вище, заповніть дату й назву та натисніть «Зберегти».
+        </div>
+
+        <div id="history-list" class="space-y-3"></div>
+      </section>
+
+    </main>
+
+    <footer class="mt-10 text-center text-xs text-slate-600">
+      Дані зберігаються локально на цьому пристрої. Працює без інтернету.
+    </footer>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

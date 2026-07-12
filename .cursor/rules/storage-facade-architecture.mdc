@@ -1,0 +1,17 @@
+---
+description: Enforce Storage Facade pattern and ES6 module boundaries for the 3D print calculator PWA
+globs: js/**/*.js
+alwaysApply: false
+---
+
+# Storage Facade Architecture
+
+This project persists data exclusively through a Facade class `StorageService` in `js/storage.js`. No other module may know that `localStorage` exists.
+
+- `ui.js`, `calculator.js`, and `app.js` must NEVER call `localStorage.getItem`/`setItem`/`removeItem` directly. Search for `localStorage` outside `storage.js` before finishing any change — if found, refactor it behind a `StorageService` method.
+- All persistence goes through named `StorageService` methods (e.g. `getMaterials()`, `saveMaterial(material)`, `deleteMaterial(id)`, `getSettings()`, `saveSettings(settings)`, `getHistory()`, `saveHistoryEntry(entry)`, `deleteHistoryEntry(id)`). Add a new method rather than reaching around the Facade.
+- Keep the public method names stable — they are the contract other modules and future backends (REST API, IndexedDB) rely on. If storage internals change, only `storage.js` should need edits.
+- `calculator.js` stays a pure module: functions take primitive numbers/objects and return numbers, no DOM access and no storage access.
+- `ui.js` only touches the DOM and calls into `calculator.js`/`storage.js`; it must not contain pricing formulas.
+- `app.js` is the only module that wires `storage.js`, `calculator.js`, and `ui.js` together on `DOMContentLoaded`.
+- Modules communicate via ES6 `import`/`export` — no globals attached to `window` except where required by the service worker registration in `app.js`.
